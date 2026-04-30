@@ -81,15 +81,24 @@ def _count_dimensions(text: str) -> int:
 
 
 def _is_recent(paper: dict) -> bool:
-    """Return True if publication year is 2024 or 2025."""
+    """Return True if publication year is 2024, 2025, or 2026."""
     pub = paper.get("pub_date") or ""
     return pub.startswith("2024") or pub.startswith("2025") or pub.startswith("2026")
 
 
 def _is_top_venue(paper: dict) -> bool:
-    """Return True if the source matches a known Q1/top-tier venue."""
+    """Return True if the source matches a known Q1/top-tier venue.
+
+    Multi-word venue strings (e.g. 'energy policy') are checked as substrings;
+    single-word strings (e.g. 'nature', 'cell') require a whole-word match to
+    avoid false positives like 'data science' or 'excel'.
+    """
     source = (paper.get("source") or "").lower()
-    return any(v in source for v in _Q1_VENUES)
+    words = set(re.split(r"[\s\-_/]+", source))
+    return any(
+        (v in source if " " in v else v in words)
+        for v in _Q1_VENUES
+    )
 
 
 def score_paper(paper: dict) -> int:

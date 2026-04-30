@@ -268,14 +268,34 @@ def _one_line_summary(abstract: str) -> str:
     return abstract[:200] + ("…" if len(abstract) > 200 else "")
 
 
+def _digest_exists(database_id: str, run_date: str) -> bool:
+    """Return True if a digest page for *run_date* already exists in the database."""
+    body = {
+        "filter": {
+            "property": "Title",
+            "title": {"equals": f"Weekly Digest — {run_date}"},
+        },
+        "page_size": 1,
+    }
+    data = _request("POST", f"/databases/{database_id}/query", json=body)
+    return bool(data and data.get("results"))
+
+
 def push_weekly_digest(
     papers: list[dict],
     run_date: str,
     push_stats: dict[str, int],
 ) -> None:
-    """Create a 'Weekly Digest — DATE' summary page in the Notion database."""
+    """Create a 'Weekly Digest — DATE' summary page in the Notion database.
+
+    Skips creation if a digest for *run_date* already exists (idempotent).
+    """
     database_id = os.environ.get("NOTION_DATABASE_ID", "")
     if not database_id:
+        return
+
+    if _digest_exists(database_id, run_date):
+        logger.info("Weekly digest for %s already exists – skipping", run_date)
         return
 
     cluster_counts: dict[str, int] = {}

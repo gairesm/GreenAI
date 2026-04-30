@@ -4,6 +4,7 @@ Each function returns a list of paper dicts with normalized fields.
 """
 
 import logging
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -236,7 +237,13 @@ def search_arxiv(cluster: str, queries: list[str]) -> list[dict]:
             arxiv_id = ""
             id_tag = entry.find("id")
             if id_tag:
-                arxiv_id = id_tag.text.strip()
+                raw_id = id_tag.text.strip()
+                # Normalise to canonical HTTPS URL without version suffix
+                match = re.search(r"arxiv\.org/abs/([^v\s]+)", raw_id)
+                if match:
+                    arxiv_id = f"https://arxiv.org/abs/{match.group(1)}"
+                else:
+                    arxiv_id = raw_id
 
             doi = None
             doi_tag = entry.find("arxiv:doi")
