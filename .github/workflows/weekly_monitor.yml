@@ -1,0 +1,40 @@
+name: Weekly Literature Monitor
+
+on:
+  schedule:
+    # Every Monday at 11:00 UTC = 08:00 São Paulo (UTC-3)
+    - cron: "0 11 * * 1"
+  workflow_dispatch: {}   # allow manual trigger from GitHub UI
+
+jobs:
+  run-monitor:
+    name: Run Literature Monitor
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run literature monitor
+        env:
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+        run: python src/scheduler.py
+
+      - name: Upload log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: literature-monitor-log-${{ github.run_id }}
+          path: literature_monitor.log
+          retention-days: 30
