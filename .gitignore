@@ -8,3 +8,8 @@ venv/
 dist/
 build/
 literature_monitor.log
+
+# studio
+studio/node_modules/
+studio/dist/
+studio/.env
