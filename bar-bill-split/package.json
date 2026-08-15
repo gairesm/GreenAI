@@ -1,0 +1,15 @@
+{
+  "name": "bar-bill-split",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de divisao de conta em bar sem comanda individual, com atualizacao em tempo real via WebSocket.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.3",
+    "ws": "^8.17.1"
+  }
+}
